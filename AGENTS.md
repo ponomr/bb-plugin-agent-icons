@@ -91,7 +91,7 @@ The plugin never changes providers; disabling it restores the original icons.
 
 - Ownership: public (`ponomr/bb-plugin-agent-icons`), MIT. Not yet on the
   BB marketplace; publishing needs the owner's approval.
-- Checks: the command above; there is no CI yet.
+- Checks: the command above. CI (`.github/workflows/check.yml`, free runner) runs only `npm ci`, typecheck and tests; build and `bb plugin types --check` need the bb CLI and stay manual.
 - Release: bump `version` in `package.json` and `package-lock.json` in the PR,
   merge it, tag the merge commit `vX.Y.Z` and push the tag.
 - Deploy: on the BB host, update the checkout to the tag and run
