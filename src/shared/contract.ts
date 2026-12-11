@@ -113,4 +113,5 @@ export const iconsContract = defineRpcContract({
     output: affectedSchema,
   },
 });
+/** @public Contract type for typed RPC callers; not used inside this repo. */
 export type IconsContract = typeof iconsContract;
