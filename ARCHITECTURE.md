@@ -61,6 +61,7 @@ the connected host version. Updating dependencies is outside this refactor.
 | Reuse SVG filename trimming across upload and settings | 86 | 5476 | 2 | 0 |
 | Use the same icon name lookup for CLI and reimport | 87 | 5476 | 2 | 0 |
 | Read assigned icon references once per snapshot | 88 | 5476 | 2 | 0 |
+| Share the missing provider list across settings and CLI | 89 | 5476 | 2 | 0 |
 
 ## Modules
 
@@ -100,7 +101,7 @@ the connected host version. Updating dependencies is outside this refactor.
 | src/app/tint.ts | CSS colour | src/shared/contract.ts |
 | src/server/cli.ts | Command handling | src/server/state.ts, src/server/strings.ts, src/shared/builtin-icons.ts, src/shared/contract.ts, src/shared/i18n.ts, src/shared/limits.ts, @get-bb/plugin-sdk, node:fs/promises, node:path |
 | src/server/sanitize.ts | SVG reduction | src/server/strings.ts, src/server/xml.ts, src/shared/i18n.ts, src/shared/limits.ts, src/shared/svg-allowlist.ts |
-| src/server/state.ts | KV transactions | src/server/sanitize.ts, src/server/strings.ts, src/shared/builtin-icons.ts, src/shared/contract.ts, src/shared/i18n.ts, src/shared/limits.ts, src/shared/svg-allowlist.ts, @get-bb/plugin-sdk |
+| src/server/state.ts | Serialized KV writes | src/server/sanitize.ts, src/server/strings.ts, src/shared/builtin-icons.ts, src/shared/contract.ts, src/shared/i18n.ts, src/shared/limits.ts, src/shared/svg-allowlist.ts, @get-bb/plugin-sdk |
 | src/server/strings.ts | Server translations | src/shared/i18n.ts |
 | src/server/xml.ts | XML parsing | src/shared/limits.ts |
 | src/shared/builtin-icons.ts | Verified glyphs | — |
@@ -118,4 +119,11 @@ the connected host version. Updating dependencies is outside this refactor.
 | test/state.test.ts | Store tests | src/shared/limits.ts, test/helpers.ts, vitest |
 | vitest.config.ts | Vitest discovery | vitest/config |
 
-The hook installer and CI run package checks. icon-sets/build.sh uses the concepts list and pinned npm sources to rebuild standalone sets. Test fixtures are local files.
+The pre-push hook and CI run package checks. icon-sets/build.sh uses the concepts list and pinned npm sources to rebuild standalone sets. Test fixtures are local files.
+
+## Review against d8deb61
+
+The settings model still exports fileBaseName at its original path. RPC schemas,
+CLI commands, KV keys and the SVG allowlist are unchanged. The baseline install
+reported three high and one critical npm audit findings. No dependency versions
+changed. The host type check still reports the SDK mismatch above.
