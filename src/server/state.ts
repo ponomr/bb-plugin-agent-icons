@@ -12,6 +12,7 @@
 import { experimental_PluginRpcRefusal as Refusal, type PluginKvStorage } from "@get-bb/plugin-sdk";
 import { isBuiltinIcon } from "../shared/builtin-icons";
 import {
+  fileBaseName,
   iconRef,
   pointsAt,
   type Assignment,
@@ -64,7 +65,7 @@ function slugify(name: string): string {
 /** `icons/Team Bot.svg` -> `Team Bot`. */
 export function iconNameFromFile(fileName: string): string {
   const base = fileName.split(/[\\/]/).pop() ?? fileName;
-  const name = base.replace(/\.svg$/i, "").trim();
+  const name = fileBaseName(base);
   return (name || "icon").slice(0, 80);
 }
 

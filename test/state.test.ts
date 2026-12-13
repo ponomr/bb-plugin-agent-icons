@@ -227,3 +227,13 @@ it("counts a replaced icon once and records the bytes of the surviving trees", a
   const bytes = icons.reduce((total, icon) => total + icon.bytes, 0);
   expect(await t.state()).toMatchObject({ sets: [{ iconCount: 2, bytes }], totalBytes: bytes });
 });
+
+it("keeps server path removal and the empty icon name fallback", async () => {
+  const t = await setup();
+  const setId = await t.createSet("Names");
+  const { accepted } = await t.upload(setId, [
+    { fileName: "folder\\ Team Bot .SvG", text: tinySvg() },
+    { fileName: "folder/.svg", text: tinySvg() },
+  ]);
+  expect(accepted.map((item) => item.name)).toEqual(["Team Bot", "icon"]);
+});

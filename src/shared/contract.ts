@@ -22,6 +22,10 @@ export type Tint = z.infer<typeof tintSchema>;
 export type IconSource = z.infer<typeof sourceSchema>;
 export type Assignment = z.infer<typeof assignmentSchema>;
 
+export function fileBaseName(fileName: string): string {
+  return fileName.replace(/\.svg$/i, "").trim();
+}
+
 /** Key of a set icon in `IconsState.icons`. */
 export function iconRef(setId: string, iconId: string): string {
   return `${setId}/${iconId}`;
