@@ -86,6 +86,10 @@ function sameName(a: string, b: string): boolean {
   return a.localeCompare(b, "en", { sensitivity: "accent" }) === 0;
 }
 
+function iconIdByName(record: SetRecord, name: string): string | undefined {
+  return Object.entries(record.icons).find(([, meta]) => sameName(meta.name, name))?.[0];
+}
+
 export class IconStore {
   private queue: Promise<unknown> = Promise.resolve();
 
@@ -205,7 +209,7 @@ export class IconStore {
     const record = await this.kv.get<SetRecord>(setKey(setId));
     if (!record) return undefined;
     if (Object.hasOwn(record.icons, ref)) return ref;
-    return Object.entries(record.icons).find(([, meta]) => sameName(meta.name, ref))?.[0];
+    return iconIdByName(record, ref);
   }
 
   assign(providerId: string, source: IconSource, tint?: Tint): Promise<{ providerId: string }> {
@@ -280,7 +284,7 @@ export class IconStore {
           result.rejected.push({ fileName: file.fileName, reason: sanitized.reason });
           continue;
         }
-        const existingId = Object.entries(record.icons).find(([, meta]) => sameName(meta.name, name))?.[0];
+        const existingId = iconIdByName(record, name);
         const previousBytes = existingId ? record.icons[existingId]!.bytes : 0;
         if (!existingId && Object.keys(record.icons).length >= MAX_ICONS_PER_SET) {
           result.rejected.push({

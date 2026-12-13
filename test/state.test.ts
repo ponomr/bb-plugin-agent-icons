@@ -237,3 +237,14 @@ it("keeps server path removal and the empty icon name fallback", async () => {
   ]);
   expect(accepted.map((item) => item.name)).toEqual(["Team Bot", "icon"]);
 });
+
+it("matches case but keeps accented names distinct on reimport", async () => {
+  const t = await setup();
+  const setId = await t.createSet("Names");
+  const { accepted } = await t.upload(setId, ["Cafe", "Café", "CAFÉ"].map((name) => ({
+    fileName: `${name}.svg`, text: tinySvg(),
+  })));
+  expect(accepted).toHaveLength(3);
+  expect(accepted[0]!.iconId).not.toBe(accepted[1]!.iconId);
+  expect(accepted[2]!.iconId).toBe(accepted[1]!.iconId);
+});

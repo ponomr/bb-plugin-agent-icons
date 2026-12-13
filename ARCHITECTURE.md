@@ -59,6 +59,7 @@ the connected host version. Updating dependencies is outside this refactor.
 | d8deb61 | 84 | 5476 | 2 | 0 |
 | Calculate set count and size from the same icon list | 85 | 5476 | 2 | 0 |
 | Reuse SVG filename trimming across upload and settings | 86 | 5476 | 2 | 0 |
+| Use the same icon name lookup for CLI and reimport | 87 | 5476 | 2 | 0 |
 
 ## Modules
 
