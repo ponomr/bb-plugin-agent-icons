@@ -217,3 +217,13 @@ describe("sets", () => {
     expect(icons.every((i) => typeof i.tree === "object")).toBe(true);
   });
 });
+
+it("counts a replaced icon once and records the bytes of the surviving trees", async () => {
+  const t = await setup();
+  const setId = await t.createSet("Summary");
+  await t.upload(setId, ["a", "b", "a"].map((id, i) => ({ fileName: `${id}.svg`, text: tinySvg(i) })));
+  const { icons } = await t.call<{ icons: { bytes: number }[] }>("setIcons", { setId });
+  expect(icons).toHaveLength(2);
+  const bytes = icons.reduce((total, icon) => total + icon.bytes, 0);
+  expect(await t.state()).toMatchObject({ sets: [{ iconCount: 2, bytes }], totalBytes: bytes });
+});

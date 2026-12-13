@@ -127,8 +127,9 @@ export class IconStore {
   }
 
   private async saveSet(setId: string, record: SetRecord, index: SetSummary[]): Promise<void> {
-    const bytes = Object.values(record.icons).reduce((sum, icon) => sum + icon.bytes, 0);
-    const summary: SetSummary = { id: setId, name: record.name, iconCount: Object.keys(record.icons).length, bytes };
+    const icons = Object.values(record.icons);
+    const bytes = icons.reduce((sum, icon) => sum + icon.bytes, 0);
+    const summary: SetSummary = { id: setId, name: record.name, iconCount: icons.length, bytes };
     await this.kv.set(setKey(setId), record);
     const next = index.some((s) => s.id === setId)
       ? index.map((s) => (s.id === setId ? summary : s))
