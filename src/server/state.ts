@@ -165,15 +165,16 @@ export class IconStore {
       const source = assignment.source;
       if ("set" in source) setIcons.set(iconRef(source.set, source.icon), source);
     }
-    const setIds = [...new Set([...setIcons.values()].map((s) => s.set))];
+    const entries = [...setIcons];
+    const setIds = [...new Set(entries.map(([, source]) => source.set))];
     const records = new Map(
       await Promise.all(setIds.map(async (id) => [id, await this.kv.get<SetRecord>(setKey(id))] as const)),
     );
     const trees = await Promise.all(
-      [...setIcons.values()].map((source) => this.kv.get<SvgNode>(iconKey(source.set, source.icon))),
+      entries.map(([, source]) => this.kv.get<SvgNode>(iconKey(source.set, source.icon))),
     );
     const icons: IconsState["icons"] = {};
-    [...setIcons].forEach(([ref, source], i) => {
+    entries.forEach(([ref, source], i) => {
       const meta = records.get(source.set)?.icons[source.icon];
       const tree = trees[i];
       if (meta && tree) icons[ref] = { name: meta.name, tree };

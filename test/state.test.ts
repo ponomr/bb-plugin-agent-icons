@@ -248,3 +248,17 @@ it("matches case but keeps accented names distinct on reimport", async () => {
   expect(accepted[0]!.iconId).not.toBe(accepted[1]!.iconId);
   expect(accepted[2]!.iconId).toBe(accepted[1]!.iconId);
 });
+
+it("keeps identically named icons from two sets separate while sharing repeated references", async () => {
+  const t = await setup();
+  const a = await t.createSet("A");
+  const b = await t.createSet("B");
+  await t.upload(a, [{ fileName: "Same.svg", text: tinySvg(1) }]);
+  await t.upload(b, [{ fileName: "Same.svg", text: tinySvg(2) }]);
+  for (const [i, set] of [b, a, b].entries()) {
+    await t.call("assign", { providerId: `agent-${i}`, source: { set, icon: "same" } });
+  }
+  const { icons } = await t.state();
+  expect(Object.keys(icons)).toEqual([`${b}/same`, `${a}/same`]);
+  expect(icons[`${b}/same`]!.tree).not.toEqual(icons[`${a}/same`]!.tree);
+});
