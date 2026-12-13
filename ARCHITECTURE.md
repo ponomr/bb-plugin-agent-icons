@@ -60,6 +60,7 @@ the connected host version. Updating dependencies is outside this refactor.
 | Calculate set count and size from the same icon list | 85 | 5476 | 2 | 0 |
 | Reuse SVG filename trimming across upload and settings | 86 | 5476 | 2 | 0 |
 | Use the same icon name lookup for CLI and reimport | 87 | 5476 | 2 | 0 |
+| Read assigned icon references once per snapshot | 88 | 5476 | 2 | 0 |
 
 ## Modules
 
