@@ -59,6 +59,14 @@ export const stateSchema = z.object({
 });
 export type IconsState = z.infer<typeof stateSchema>;
 
+/** Assigned providers missing from the current host list, in display order. */
+export function absentProviderIds(state: IconsState, providers: readonly { id: string }[]): string[] {
+  const known = new Set(providers.map((p) => p.id));
+  return Object.keys(state.assignments)
+    .filter((id) => !known.has(id))
+    .sort();
+}
+
 export const setIconSchema = z.object({ id: z.string(), name: z.string(), bytes: z.number(), tree: z.unknown() });
 export type SetIcon = z.infer<typeof setIconSchema>;
 

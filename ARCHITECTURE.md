@@ -61,6 +61,7 @@ the connected host version. Updating dependencies is outside this refactor.
 | Reuse SVG filename trimming across upload and settings | 86 | 5476 | 2 | 0 |
 | Use the same icon name lookup for CLI and reimport | 87 | 5476 | 2 | 0 |
 | Read assigned icon references once per snapshot | 88 | 5476 | 2 | 0 |
+| Share the missing provider list across settings and CLI | 89 | 5476 | 2 | 0 |
 
 ## Modules
 
