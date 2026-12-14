@@ -46,13 +46,13 @@ Run `npm test` and `npm run build` per step and `npm run check` before merging.
 All five new tests passed on d8deb61. Count all tracked text lines. Resolve local
 imports including type edges and JS specifiers targeting TS or TSX, then topologically sort.
 
-Two files must stay intact. npm ci consumes package-lock.json (5,476 lines) as one
-generated tree. Repository rules require the vendored responsive-overlay.tsx
-(895 lines) to remain unchanged.
+Two files must stay intact. npm ci consumes package-lock.json (5,429 lines) as one
+generated tree. responsive-overlay.tsx (895 lines) is one of the BB UI components
+vendored into `components/`, which AGENTS.md says to keep unchanged.
 
-The baseline release check `bb plugin types --check` requests SDK 0.6.255 and
-matching runtime shims. The project pins SDK 0.6.132. CLI 0.49.0 also reports
-the connected host version. Updating dependencies is outside this refactor.
+The refactor ran against SDK 0.6.132 while `bb plugin types --check` requested
+0.6.255. PR #11 later pinned SDK 0.6.255 and its runtime shims, and knip 5.88.1;
+`npm audit` reports 0 vulnerabilities.
 
 | Step | Passing tests | Largest text | Above 500 | Static cycles |
 |---|---:|---:|---:|---:|
@@ -62,6 +62,7 @@ the connected host version. Updating dependencies is outside this refactor.
 | Use the same icon name lookup for CLI and reimport | 87 | 5476 | 2 | 0 |
 | Read assigned icon references once per snapshot | 88 | 5476 | 2 | 0 |
 | Share the missing provider list across settings and CLI | 89 | 5476 | 2 | 0 |
+| Pin plugin SDK 0.6.255 and knip 5.88.1 (#11) | 89 | 5429 | 2 | 0 |
 
 ## Modules
 
