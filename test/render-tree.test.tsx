@@ -10,11 +10,19 @@ const tree = {
     { tag: "circle", attrs: { cx: "12", cy: "12", r: "9", "stroke-width": "2" }, children: [] },
     { tag: "script", attrs: {}, children: [] },
     { tag: "path", attrs: { d: "M0 0L1 1", onload: "alert(1)", href: "javascript:x" }, children: [] },
-    { tag: "g", attrs: { fill: "#ff0000" }, children: [{ tag: "image", attrs: { href: "x" }, children: [] }] },
+    { tag: "g", attrs: { fill: "url(#ff0000)" }, children: [{ tag: "image", attrs: { href: "x" }, children: [] }] },
   ],
 };
 
 describe("renderTree", () => {
+  it("renders a PNG leaf with a fixed media type and rejects damaged data", () => {
+    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    expect(renderTree({png})?.props).toMatchObject({src: `data:image/png;base64,${png}`});
+    expect(renderTree({png: png.slice(0,-4)})).toBeNull();
+    expect(renderTree({png: png.replace("Nk", "Na")})).toBeNull();
+    expect(renderTree({png: "https://example.org"})).toBeNull();
+  });
+
   it("draws allowlisted nodes and puts bb's className on the root svg", () => {
     const { container } = render(<>{renderTree(tree, { className: "size-4" })}</>);
     const svg = container.querySelector("svg")!;

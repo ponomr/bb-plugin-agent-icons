@@ -32,6 +32,12 @@ beforeEach(() => {
 afterEach(() => resetIconsStore());
 
 describe("provider marks", () => {
+  it("separates three registrations with the same raw id", async () => {
+    const app = await loadApp(["alpha", "machine:alpha", "environment:alpha", "machine:bad:id"]);
+    expect(app.providerIcons.filter(r => r.providerId === "alpha").map(r => r.providerKind).sort())
+      .toEqual(["agent", "environment", "machine"]);
+  });
+
   it("registers shipped providers and cached ids", async () => {
     const app = await loadApp(["acp-alpha", "acp-beta"]);
     expect(app.providerIcons.map((r) => r.providerId)).toEqual(

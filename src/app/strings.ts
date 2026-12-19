@@ -15,11 +15,12 @@ export const en = {
   otherDevicesNotice: "Other devices need a reload too; a device that was closed may need two.",
   notInBb: "Not in bb",
   assignmentsTitle: "Assignments",
+  byId: "Provider ID (machine:id or environment:id). Manually enrolled machines keep their system icon.",
   providersTitle: "Providers",
   providersDescription: "An icon and a colour for each theme. Without a colour the icon is tinted like the original.",
   providersUnavailable: "The bb provider list is unavailable; only assignments are shown.",
   setsTitle: "Icon sets",
-  setsDescription: "Your own SVGs, uploaded as sets. Code, links and colours in the files are removed.",
+  setsDescription: "PNG and multicolour SVG keep their colours. Theme tints apply to single-colour SVG.",
 
   // Provider row
   reloadNotice: "Appears after the app is reloaded on this device",
@@ -66,7 +67,7 @@ export const en = {
 
   // Sets manager
   usage: (used: string, max: string) =>
-    `Used ${used} of ${max} MB. SVG only, up to 32 KB per file and 200 icons per set; icons are single-colour.`,
+    `Used ${used} of ${max} MB. SVG or static PNG (≤1024 × 1024), up to 32 KB per file and 200 icons per set.`,
   newSetName: "New set name",
   newSetPlaceholder: "Set name (defaults to the first file)",
   defaultSetName: "Set",
@@ -88,7 +89,7 @@ export const en = {
   uploadSummary: (set: string, accepted: number, rejected: number) =>
     `Set "${set}": ${accepted} accepted, ${rejected} rejected`,
   uploadInterrupted: (reason: string) => `Upload interrupted: ${reason}`,
-  notSvg: "not an SVG",
+  notSvg: "expected SVG or PNG",
 };
 
 export type Strings = typeof en;
@@ -102,10 +103,11 @@ export const ru: Strings = {
   notInBb: "Нет в bb",
   assignmentsTitle: "Назначения",
   providersTitle: "Провайдеры",
+  byId: "ID провайдера (machine:id или environment:id). У подключённых вручную машин остаётся системный значок.",
   providersDescription: "Иконка и цвет для каждой темы. Без цвета иконка окрашивается как прежняя.",
   providersUnavailable: "Список провайдеров bb недоступен; показаны только назначения.",
   setsTitle: "Наборы иконок",
-  setsDescription: "Свои SVG, загруженные наборами. Код, ссылки и цвета из файлов удаляются.",
+  setsDescription: "PNG и многоцветные SVG сохраняют цвета. Цвет темы применяется к одноцветным SVG.",
 
   reloadNotice: "Появится после перезагрузки приложения на этом устройстве",
   originalIcon: "Исходная иконка",
@@ -146,7 +148,7 @@ export const ru: Strings = {
   saving: "Сохранение…",
 
   usage: (used, max) =>
-    `Занято ${used} из ${max} МБ. Только SVG, до 32 КБ на файл и 200 иконок в наборе; иконки одноцветные.`,
+    `Занято ${used} из ${max} МБ. SVG или статичный PNG (до 1024 × 1024), до 32 КБ на файл и 200 иконок в наборе.`,
   newSetName: "Имя нового набора",
   newSetPlaceholder: "Имя набора (иначе по первому файлу)",
   defaultSetName: "Набор",
@@ -167,7 +169,7 @@ export const ru: Strings = {
   loadItemFailed: (reason) => `Не удалось загрузить: ${reason}`,
   uploadSummary: (set, accepted, rejected) => `Набор «${set}»: принято ${accepted}, отклонено ${rejected}`,
   uploadInterrupted: (reason) => `Загрузка прервана: ${reason}`,
-  notSvg: "не SVG",
+  notSvg: "нужен SVG или PNG",
 };
 
 const tables: Record<Language, Strings> = { en, ru };

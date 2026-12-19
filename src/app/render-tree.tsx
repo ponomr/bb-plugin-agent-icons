@@ -3,6 +3,7 @@
  * tampered KV data cannot add elements, handlers or URLs. No HTML strings.
  */
 import { createElement, type CSSProperties, type ReactElement } from "react";
+import { validPng } from "../shared/png";
 import { SVG_ATTRIBUTES, validateTree, type SvgNode } from "../shared/svg-allowlist";
 
 export interface RootProps {
@@ -27,6 +28,7 @@ function toElement(node: SvgNode, key: number, root?: RootProps): ReactElement {
 }
 
 /** Query data keeps object identity between renders, so each tree is checked once. */
+const pngSources = new WeakMap<object, string | null>();
 const validated = new WeakMap<object, SvgNode | null>();
 
 function checkedTree(input: unknown): SvgNode | null {
@@ -36,6 +38,14 @@ function checkedTree(input: unknown): SvgNode | null {
 }
 
 export function renderTree(input: unknown, root: RootProps = {}): ReactElement | null {
+  if (input && typeof input === "object" && "png" in input) {
+    if (!pngSources.has(input)) {
+      const value = input.png;
+      pngSources.set(input, validPng(value) ? `data:image/png;base64,${value}` : null);
+    }
+    const src = pngSources.get(input);
+    return src ? <img {...root} alt="" src={src} /> : null;
+  }
   const tree = checkedTree(input);
   return tree ? toElement(tree, 0, root) : null;
 }

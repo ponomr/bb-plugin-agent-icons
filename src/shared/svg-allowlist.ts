@@ -53,7 +53,13 @@ export const SVG_ATTRIBUTES: Readonly<Record<string, string>> = {
   opacity: "opacity",
 };
 
-/** Icons are monochrome: paint is either nothing or the current colour. */
+// Only literal colour tokens, never functions referencing external resources.
+export function literalPaint(value: string): boolean {
+  return /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/i.test(value)
+    || /^(?:black|white|red|green|blue|yellow|cyan|magenta|orange|pink|purple|gray|grey|lime|navy|teal|brown|silver|gold|maroon|aqua|olive|fuchsia)$/i.test(value)
+    || /^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i.test(value);
+}
+
 export const PAINT_VALUES: ReadonlySet<string> = new Set(["none", "currentColor"]);
 
 export const PAINT_ATTRIBUTES: ReadonlySet<string> = new Set(["fill", "stroke"]);
@@ -78,7 +84,7 @@ export function isAllowedAttribute(name: string): boolean {
 /** Checks a value that is already normalized (paint is `none` or `currentColor`). */
 export function isSafeAttributeValue(name: string, value: string): boolean {
   if (!isAllowedAttribute(name)) return false;
-  if (PAINT_ATTRIBUTES.has(name)) return PAINT_VALUES.has(value);
+  if (PAINT_ATTRIBUTES.has(name)) return PAINT_VALUES.has(value) || literalPaint(value);
   if (value.length > MAX_VALUE_LENGTH) return false;
   return SAFE_VALUE.test(value) && !URL_FUNCTION.test(value);
 }

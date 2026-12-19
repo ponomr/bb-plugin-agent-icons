@@ -17,6 +17,12 @@ function walk(node: SvgNode, visit: (n: SvgNode) => void) {
 }
 
 describe("sanitizeSvg", () => {
+  it("keeps multiple literal paints without admitting references", () => {
+    const {tree} = ok('<svg viewBox="0 0 1 1"><path fill="#f00" stroke="blue"/><circle fill="url(#x)"/></svg>');
+    expect(tree.children[0].attrs).toEqual({fill:"#f00", stroke:"blue"});
+    expect(tree.children[1].attrs.fill).toBeUndefined();
+  });
+
   it("normalizes a simple icon to currentColor and keeps the viewBox", () => {
     const { tree, bytes } = ok(fixture("simple.svg"));
     expect(tree).toEqual({
@@ -146,10 +152,10 @@ describe("sanitizeSvg", () => {
 });
 
 describe("validateTree (client re-check)", () => {
-  it("removes forged script nodes, handlers and colours from stored data", () => {
+  it("removes forged script nodes, handlers and CSS variables from stored data", () => {
     const forged = {
       tag: "svg",
-      attrs: { viewBox: "0 0 1 1", onload: "alert(1)", fill: "#f00" },
+      attrs: { viewBox: "0 0 1 1", onload: "alert(1)", fill: "var(--injected)" },
       children: [
         { tag: "script", attrs: {}, children: [] },
         { tag: "path", attrs: { d: "M0 0", fill: "currentColor", href: "javascript:x" }, children: [] },

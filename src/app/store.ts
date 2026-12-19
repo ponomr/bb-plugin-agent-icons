@@ -3,10 +3,12 @@
  * Only the overlay fetches; marks read this store and never load anything.
  */
 import { useSyncExternalStore } from "react";
-import type { experimental_useProviders } from "@get-bb/plugin-sdk/app";
+import type { useEnvironmentProviders, experimental_useProviders } from "@get-bb/plugin-sdk/app";
 import type { IconsState } from "../shared/contract";
 
-export type ProviderRecord = ReturnType<typeof experimental_useProviders>["providers"][number];
+export type ProviderRecord = ReturnType<typeof experimental_useProviders>["providers"][number]
+  | ReturnType<typeof useEnvironmentProviders>["providers"][number]
+  | { id: string; displayName: string };
 
 export interface IconsSnapshot {
   state: IconsState | null;

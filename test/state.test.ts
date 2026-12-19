@@ -262,3 +262,21 @@ it("keeps identically named icons from two sets separate while sharing repeated 
   expect(Object.keys(icons)).toEqual([`${b}/same`, `${a}/same`]);
   expect(icons[`${b}/same`]!.tree).not.toEqual(icons[`${a}/same`]!.tree);
 });
+
+it("round trips PNG artwork and scoped provider ids through the store", async () => {
+  const t = await setup();
+  const set = await t.createSet("Team");
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+  const result = await t.upload(set, [
+    {fileName: "Pixel.PNG", text: png},
+    {fileName: "broken.png", text: tinySvg()},
+  ]);
+  expect(result.rejected.map(f => f.fileName)).toEqual(["broken.png"]);
+  for (const providerId of ["machine:a", "environment:a", "a"]) {
+    await t.call("assign", {providerId, source: {set, icon: "pixel"}});
+  }
+  await t.call("clear", {providerId: "a"});
+  const state = await t.state();
+  expect(Object.keys(state.assignments).sort()).toEqual(["environment:a", "machine:a"]);
+  expect(state.icons[`${set}/pixel`].tree).toEqual({png});
+});
