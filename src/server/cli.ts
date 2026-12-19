@@ -85,7 +85,7 @@ function formatList(
   return lines.join("\n");
 }
 
-async function readSvgDir(dir: string, language: Language): Promise<{ files: UploadFile[]; skipped: { fileName: string; reason: string }[] }> {
+async function readIconDir(dir: string, language: Language): Promise<{ files: UploadFile[]; skipped: { fileName: string; reason: string }[] }> {
   let entries: string[];
   try {
     entries = await readdir(dir);
@@ -94,7 +94,7 @@ async function readSvgDir(dir: string, language: Language): Promise<{ files: Upl
   }
   const files: UploadFile[] = [];
   const skipped: { fileName: string; reason: string }[] = [];
-  for (const name of entries.filter((n) => n.toLowerCase().endsWith(".svg")).sort()) {
+  for (const name of entries.filter((n) => /\.(svg|png)$/i.test(n)).sort()) {
     const path = join(dir, name);
     const info = await stat(path);
     if (!info.isFile()) continue;
@@ -102,7 +102,7 @@ async function readSvgDir(dir: string, language: Language): Promise<{ files: Upl
       skipped.push({ fileName: name, reason: tooLargeReason(info.size, language) });
       continue;
     }
-    files.push({ fileName: name, text: await readFile(path, "utf8") });
+    files.push({ fileName: name, text: await readFile(path, /\.png$/i.test(name) ? "base64" : "utf8") });
   }
   return { files, skipped };
 }
@@ -200,18 +200,18 @@ export function createCli(store: IconStore, listProviders: () => Promise<Provide
       }),
 
       "import-set": cliCommand({
-        summary: "Import a folder of SVG files as a set",
+        summary: "Import a folder of PNG and SVG files as a set",
         description:
           "Creates a set with this name or adds to an existing one. A file with the same icon name replaces that icon and keeps its assignments.",
         positionals: [
           { name: "name", description: "Set name", required: true },
-          { name: "dir", description: "Folder with .svg files", required: true },
+          { name: "dir", description: "Folder with .svg or .png files", required: true },
         ],
         async run({ positionals }, ctx) {
           const language = await store.language();
           const t = strings(language);
           const dir = resolve(ctx.cwd ?? process.cwd(), positionals.dir);
-          const { files, skipped } = await readSvgDir(dir, language);
+          const { files, skipped } = await readIconDir(dir, language);
           if (files.length === 0 && skipped.length === 0) {
             throw new PluginCliError(t.noSvgInFolder(dir), { code: "not_found" });
           }

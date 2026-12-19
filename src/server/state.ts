@@ -7,7 +7,7 @@
  *   assignments              { "agent:<providerId>": Assignment }
  *   sets:index               SetSummary[]
  *   sets/<setId>             { name, icons: { <iconId>: { name, bytes } } }
- *   icons/<setId>/<iconId>   SvgNode
+ *   icons/<setId>/<iconId>   IconTree
  */
 import { experimental_PluginRpcRefusal as Refusal, type PluginKvStorage } from "@get-bb/plugin-sdk";
 import { isBuiltinIcon } from "../shared/builtin-icons";
@@ -25,7 +25,8 @@ import {
 } from "../shared/contract";
 import { DEFAULT_LANGUAGE, formatMegabytes, type Language } from "../shared/i18n";
 import { KV_VALUE_MAX_BYTES, MAX_ICONS_PER_SET, MAX_TOTAL_BYTES } from "../shared/limits";
-import type { SvgNode } from "../shared/svg-allowlist";
+import { validPng } from "../shared/png";
+type IconTree = import("../shared/svg-allowlist").SvgNode | { png: string };
 import { sanitizeSvg } from "./sanitize";
 import { strings, type Strings } from "./strings";
 
@@ -171,7 +172,7 @@ export class IconStore {
       await Promise.all(setIds.map(async (id) => [id, await this.kv.get<SetRecord>(setKey(id))] as const)),
     );
     const trees = await Promise.all(
-      entries.map(([, source]) => this.kv.get<SvgNode>(iconKey(source.set, source.icon))),
+      entries.map(([, source]) => this.kv.get<IconTree>(iconKey(source.set, source.icon))),
     );
     const icons: IconsState["icons"] = {};
     entries.forEach(([ref, source], i) => {
@@ -186,7 +187,7 @@ export class IconStore {
     const record = await this.setRecord(setId);
     const loaded = await Promise.all(
       Object.entries(record.icons).map(async ([id, meta]) => {
-        const tree = await this.kv.get<SvgNode>(iconKey(setId, id));
+        const tree = await this.kv.get<IconTree>(iconKey(setId, id));
         return tree ? ({ id, name: meta.name, bytes: meta.bytes, tree } satisfies SetIcon) : null;
       }),
     );
@@ -280,7 +281,11 @@ export class IconStore {
 
       for (const file of files) {
         const name = iconNameFromFile(file.fileName);
-        const sanitized = sanitizeSvg(file.text, language);
+        const sanitized = /\.png$/i.test(file.fileName)
+          ? validPng(file.text)
+            ? { ok: true as const, tree: { png: file.text }, bytes: file.text.length + 10 }
+            : { ok: false as const, reason: strings(language).invalidPng }
+          : sanitizeSvg(file.text, language);
         if (!sanitized.ok) {
           result.rejected.push({ fileName: file.fileName, reason: sanitized.reason });
           continue;

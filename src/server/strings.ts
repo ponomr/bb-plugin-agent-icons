@@ -20,6 +20,7 @@ export const en = {
   // Sanitizer reasons
   parseFailed: (detail: string) => `could not parse SVG: ${detail}`,
   treeInvalid: "could not parse SVG: the tree failed validation",
+  invalidPng: "Invalid PNG (static, up to 1024 × 1024)",
   rootNotSvg: "root element is not svg",
   noViewBox: "no viewBox and no numeric width and height",
   noShapes: "no shapes",
@@ -46,7 +47,7 @@ export const en = {
     `${providerId}: assigned ${ref}. If the provider has not appeared on a device yet, reload the bb page.`,
   assignmentCleared: (providerId: string) => `${providerId}: assignment cleared`,
   noAssignment: (providerId: string) => `${providerId}: there was no assignment`,
-  noSvgInFolder: (dir: string) => `no .svg files in the folder: ${dir}`,
+  noSvgInFolder: (dir: string) => `no .svg or .png files in the folder: ${dir}`,
   emptySetName: "set name cannot be empty",
   importSummary: (name: string, accepted: number, rejected: number) =>
     `Set "${name}": ${accepted} accepted, ${rejected} rejected`,
@@ -63,6 +64,7 @@ export const ru: typeof en = {
   noSpace: (used, limit) => `нет места: занято ${used} из ${limit} МБ`,
   parseFailed: (detail) => `не удалось разобрать SVG: ${detail}`,
   treeInvalid: "не удалось разобрать SVG: дерево не прошло проверку",
+  invalidPng: "Некорректный PNG (без анимации, до 1024 × 1024)",
   rootNotSvg: "корневой элемент не svg",
   noViewBox: "нет viewBox и числовых width и height",
   noShapes: "нет фигур",
@@ -87,7 +89,7 @@ export const ru: typeof en = {
     `${providerId}: назначено ${ref}. Если провайдер ещё не встречался на устройстве, перезагрузите страницу bb.`,
   assignmentCleared: (providerId) => `${providerId}: назначение снято`,
   noAssignment: (providerId) => `${providerId}: назначения не было`,
-  noSvgInFolder: (dir) => `в папке нет файлов .svg: ${dir}`,
+  noSvgInFolder: (dir) => `в папке нет файлов .svg или .png: ${dir}`,
   emptySetName: "имя набора не может быть пустым",
   importSummary: (name, accepted, rejected) => `Набор «${name}»: принято ${accepted}, отклонено ${rejected}`,
 };

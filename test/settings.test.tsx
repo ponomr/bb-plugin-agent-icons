@@ -80,6 +80,15 @@ afterEach(() => {
 });
 
 describe("settings page", () => {
+  it("offers separate editable provider rows for manual ids", async () => {
+    await renderSettings(empty);
+    const input = await screen.findByPlaceholderText("machine:my-provider");
+    for (const id of ["machine:alpha", "environment:alpha"]) {
+      fireEvent.change(input, {target: {value: id}});
+      expect(within(screen.getByTestId(`row-${id}`)).getByRole("button")).toBeTruthy();
+    }
+  });
+
   it("lists bb providers and a Not in bb group for assignments of absent providers (R1, R6)", async () => {
     await renderSettings({ ...empty, assignments: { "acp-old": { source: { builtin: "Archive" } } } });
     await screen.findByText("Alpha");
@@ -251,7 +260,7 @@ describe("planUpload", () => {
     const plan = planUpload(files, "en");
     expect(plan.tooLarge.map((r) => r.fileName)).toEqual(["big.svg", "note.txt"]);
     expect(plan.tooLarge[0]?.reason).toContain("32 KB");
-    expect(plan.tooLarge[1]?.reason).toBe("not an SVG");
+    expect(plan.tooLarge[1]?.reason).toBe("expected SVG or PNG");
     expect(plan.batches.flat()).toHaveLength(40);
     for (const batch of plan.batches) {
       expect(batch.reduce((sum, f) => sum + f.size, 0)).toBeLessThanOrEqual(1024 * 1024);
@@ -268,7 +277,7 @@ describe("planUpload language", () => {
   it("words the local rejection reasons in Russian", () => {
     const plan = planUpload(files, "ru");
     expect(plan.tooLarge[0]?.reason).toContain("32 КБ");
-    expect(plan.tooLarge[1]?.reason).toBe("не SVG");
+    expect(plan.tooLarge[1]?.reason).toBe("нужен SVG или PNG");
   });
 });
 

@@ -37,7 +37,7 @@ export function planUpload(files: readonly PickedFile[], language: Language): Up
   let batch: PickedFile[] = [];
   let bytes = 0;
   for (const file of files) {
-    if (!/\.svg$/i.test(file.fileName)) {
+    if (!/\.(?:svg|png)$/i.test(file.fileName)) {
       tooLarge.push({ fileName: file.fileName, reason: strings(language).notSvg });
       continue;
     }
@@ -45,13 +45,14 @@ export function planUpload(files: readonly PickedFile[], language: Language): Up
       tooLarge.push({ fileName: file.fileName, reason: tooLargeReason(file.size, language) });
       continue;
     }
-    if (batch.length > 0 && (bytes + file.size > UPLOAD_BATCH_BYTES || batch.length >= MAX_ICONS_PER_SET)) {
+    const size = /\.png$/i.test(file.fileName) ? 4 * Math.ceil(file.size / 3) : file.size;
+    if (batch.length > 0 && (bytes + size > UPLOAD_BATCH_BYTES || batch.length >= MAX_ICONS_PER_SET)) {
       batches.push(batch);
       batch = [];
       bytes = 0;
     }
     batch.push(file);
-    bytes += file.size;
+    bytes += size;
   }
   if (batch.length > 0) batches.push(batch);
   return { batches, tooLarge };

@@ -5,7 +5,13 @@ import { LANGUAGES } from "./i18n";
 export const ICONS_TAG = "icons";
 
 /** bb accepts icon registrations only for ids of letters, digits, `-` and `_`. */
-export const PROVIDER_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+export const PROVIDER_ID_PATTERN = /^(?:(?:machine|environment):)?[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+export function providerSlot(key: string) {
+  if (key.startsWith("machine:")) return { providerKind: "machine" as const, providerId: key.slice(8) };
+  if (key.startsWith("environment:")) return { providerKind: "environment" as const, providerId: key.slice(12) };
+  return { providerKind: "agent" as const, providerId: key };
+}
+
 export const providerIdSchema = z.string().regex(PROVIDER_ID_PATTERN, "invalid provider id");
 export const colorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, "color must look like #rrggbb");
 const idSchema = z.string().min(1).max(128);
@@ -23,7 +29,7 @@ export type IconSource = z.infer<typeof sourceSchema>;
 export type Assignment = z.infer<typeof assignmentSchema>;
 
 export function fileBaseName(fileName: string): string {
-  return fileName.replace(/\.svg$/i, "").trim();
+  return fileName.replace(/\.(?:svg|png)$/i, "").trim();
 }
 
 /** Key of a set icon in `IconsState.icons`. */

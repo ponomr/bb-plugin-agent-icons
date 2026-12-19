@@ -10,7 +10,7 @@ import {
   experimental_ProviderIcon as ProviderIcon,
 } from "@get-bb/plugin-sdk/app";
 import { isBuiltinIcon } from "../shared/builtin-icons";
-import { iconRef, type Assignment, type IconsState } from "../shared/contract";
+import { providerSlot, iconRef, type Assignment, type IconsState } from "../shared/contract";
 import { renderTree } from "./render-tree";
 import { useIconsSnapshot, type ProviderRecord } from "./store";
 import { tintColor } from "./tint";
@@ -46,7 +46,8 @@ export function assignedArtwork(
 }
 
 export function OriginalIcon({ provider, className }: { provider: ProviderRecord | { id: string }; className?: string }) {
-  return <ProviderIcon providerKind="agent" provider={provider} className={className} />;
+  const { providerKind, providerId } = providerSlot(provider.id);
+  return <ProviderIcon providerKind={providerKind} provider={providerKind === "agent" ? provider : { ...provider, id: providerId }} className={className} />;
 }
 
 export function createMark(providerId: string): ComponentType<MarkProps> {

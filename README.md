@@ -1,7 +1,7 @@
 # Agent Icons for BB
 
-A [BB](https://getbb.app) plugin that gives each agent provider its own icon
-and colour. Pick a built-in BB glyph or upload your own SVG icons in named
+A [BB](https://getbb.app) plugin that gives each agent, machine or environment provider its own icon
+and colour. Pick a built-in BB glyph or upload your own PNG or SVG icons in named
 sets. Assignments are stored on the BB server, so the Mac and the phone show
 the same icons.
 
@@ -15,7 +15,7 @@ the same icons.
   original icon.
 - Assignments for providers that are not in BB right now stay listed under
   "Not in bb", so you can reset them.
-- **Icon sets**: upload SVG files into a named set, rename sets and icons,
+- **Icon sets**: upload PNG or SVG files into a named set, rename sets and icons,
   delete them. Before deleting, the page names the providers that will get
   their original icon back.
 - Disabling the plugin restores every original icon. Providers themselves are
@@ -41,14 +41,19 @@ modes. Stored data is not affected.
 Curated Tabler, Lucide and Phosphor sets (about 170 icons each) and the
 script that rebuilds them are in [icon-sets](icon-sets/README.md).
 
-## Uploaded SVG
+Use `machine:id` or `environment:id` in settings or the CLI for provider IDs
+missing from the list. Manually enrolled machines keep their system icon.
+
+## Uploaded artwork
 
 Every file is cleaned on the server before it is stored. Scripts, event
 handlers, styles, links, images, `foreignObject`, `use` and external
-references are removed; DOCTYPE and entities are rejected. Icons become
-monochrome: they take the colour you set, or the provider's colour.
+references are removed. DOCTYPE and custom entities are rejected. Two or more
+distinct explicit paints preserve the SVG palette (hex, integer RGB and common
+colour names). Single-colour SVGs take the theme tint. Static PNGs up to
+1024 × 1024 retain their colours.
 
-Limits: SVG only, up to 32 KB per file, 200 icons per set, 2 MB for all sets.
+Limits: up to 32 KB per file, 200 icons per set, 2 MB for all sets.
 A file with nothing left after cleaning is rejected with a reason.
 
 ## Reloads and startup
@@ -70,7 +75,7 @@ bb agent-icons list                       # providers, assignments, set icon nam
 bb agent-icons assign acp-beta builtin:Calendar --light "#BC5215" --dark "#DA702C"
 bb agent-icons assign acp-alpha "Team/Alpha"  # <set>/<icon>, by name or id
 bb agent-icons clear acp-beta
-bb agent-icons import-set Team ./icons        # a folder of .svg files
+bb agent-icons import-set Team ./icons        # a folder of .svg or .png files
 ```
 
 `import-set` adds to an existing set with the same name. A file whose name

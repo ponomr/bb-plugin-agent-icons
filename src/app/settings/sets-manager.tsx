@@ -19,7 +19,8 @@ interface UploadReport {
 }
 
 function toPicked(list: FileList | null): PickedFile[] {
-  return Array.from(list ?? []).map((file) => ({ fileName: file.name, size: file.size, read: () => file.text() }));
+  return Array.from(list ?? []).map((file) => ({ fileName: file.name, size: file.size, read: async () =>
+    /\.png$/i.test(file.name) ? btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer()))) : file.text() }));
 }
 
 function useUpload() {
@@ -84,7 +85,7 @@ function FilePicker({ label, disabled, onFiles }: { label: string; disabled?: bo
         ref={ref}
         type="file"
         multiple
-        accept=".svg,image/svg+xml"
+        accept=".svg,.png,image/png,image/svg+xml"
         className="hidden"
         aria-label={label}
         onChange={(event) => {
