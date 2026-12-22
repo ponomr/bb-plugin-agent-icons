@@ -59,8 +59,8 @@ and `cli.test.ts` (IconStore, CLI), `render-tree.test.tsx`, `mark.test.tsx`,
 - Check: `npm run check` (tsc, Biome lint with warnings as errors, knip, vitest); the pre-push
   hook and CI run it. Install the hook once per clone: `scripts/install-hooks.sh`.
   Before a release also run `npm run build && bb plugin types --check` (need the bb CLI).
-- knip is pinned to 5.60.2: newer versions load `oxc-parser`, whose native binding
-  crashes (SIGILL) on clovis. Raise the pin only after checking `npm run knip` there.
+- knip is pinned to 5.88.1. Some versions load an `oxc-parser` native binding that
+  crashed (SIGILL) on clovis. Raise the pin only after checking `npm run knip` there.
 - Live test from the checkout: `npm run build && bb plugin install "$PWD" --yes`,
   then open `/settings/plugins/agent-icons` or run `bb agent-icons list`.
 - App tests need `// @vitest-environment jsdom` and `cleanup()` in `afterEach`
