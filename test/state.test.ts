@@ -129,8 +129,14 @@ describe("sets", () => {
       { fileName: "b.svg", text: tinySvg(2) },
     ]);
     await t.call("assign", { providerId: "acp-beta", source: { set: setId, icon: "a" } });
+    await t.call("assign", { providerId: "acp-alpha", source: { set: setId, icon: "b" } });
     expect(await t.call("deleteIcon", { setId, iconId: "a" })).toEqual({ affected: ["acp-beta"] });
-    expect((await t.state()).sets[0]).toMatchObject({ iconCount: 1 });
+    const state = await t.state();
+    expect(state.sets[0]).toMatchObject({ iconCount: 1 });
+    // The other icon of the set keeps its tree and its assignment.
+    expect(Object.keys(state.assignments)).toEqual(["acp-alpha"]);
+    expect(state.icons[`${setId}/b`]?.tree).toBeDefined();
+    expect(await t.bb.storage.kv.list("icons/")).toEqual([`icons/${setId}/b`]);
   });
 
   it("matches icon names ignoring case on upload and rename", async () => {
