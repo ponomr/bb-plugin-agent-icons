@@ -86,6 +86,10 @@ describe("sanitizeSvg", () => {
     }
   });
 
+  it("rejects a file cut off before its closing tags", () => {
+    expect(sanitizeSvg('<svg viewBox="0 0 1 1"><path d="M0 0h1v1z"/>')).toMatchObject({ ok: false, code: "parse_error" });
+  });
+
   it("rejects files over 32 KB before parsing", () => {
     const big = `<svg viewBox="0 0 1 1"><path d="${"M0 0".repeat(9000)}"/></svg>`;
     const result = sanitizeSvg(big);
@@ -167,6 +171,11 @@ describe("validateTree (client re-check)", () => {
       attrs: { viewBox: "0 0 1 1" },
       children: [{ tag: "path", attrs: { d: "M0 0", fill: "currentColor" }, children: [] }],
     });
+  });
+
+  it("removes a forged url() reference even when it has no other forbidden character", () => {
+    const forged = { tag: "svg", attrs: { viewBox: "0 0 1 1", transform: "url(pixel.svg)" }, children: [] };
+    expect(validateTree(forged)?.attrs).toEqual({ viewBox: "0 0 1 1" });
   });
 
   it("returns null for a non-svg root or garbage", () => {

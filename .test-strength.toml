@@ -1,0 +1,3 @@
+code = ["src/*", "server.ts"]
+# Untrusted SVG and the stored icon sets.
+risky = ["src/server/*", "src/shared/svg-allowlist.ts"]
